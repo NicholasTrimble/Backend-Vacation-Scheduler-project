@@ -19,4 +19,8 @@ public class Customer {
 
     @Column(name = "email")
     private String email;
+
+    @ManyToOne
+    @JoinColumn(name = "division_id")
+    private Division division;
 }
