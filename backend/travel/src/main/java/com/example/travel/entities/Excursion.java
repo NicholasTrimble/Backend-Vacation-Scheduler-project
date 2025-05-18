@@ -1,11 +1,13 @@
 package com.example.travel.entities;
 
 import jakarta.persistence.*;
-import lombok.Data;
+import lombok.*;
 import java.math.BigDecimal;
 
-@Entity
 @Data
+@NoArgsConstructor
+@AllArgsConstructor
+@Entity
 @Table(name = "excursion")
 public class Excursion {
     @Id
@@ -18,10 +20,9 @@ public class Excursion {
     @Column(name = "excursion_price")
     private BigDecimal price;
 
-    @Column(name = "image_url")
-    private String imageUrl;
-
     @ManyToOne
     @JoinColumn(name = "vacation_id")
     private Vacation vacation;
+
+    // No need for explicit constructor if using @AllArgsConstructor
 }
