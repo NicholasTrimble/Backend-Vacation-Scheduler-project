@@ -6,13 +6,14 @@ import java.util.Set;
 
 @Entity
 @Data
-@Table(name = "country")
+@Table(name = "countries")
 public class Country {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "country_id")
     private Long id;
 
-    @Column(name = "country_name")
+    @Column(name = "country")
     private String name;
 
     @OneToMany(mappedBy = "country")

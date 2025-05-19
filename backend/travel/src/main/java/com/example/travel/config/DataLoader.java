@@ -6,6 +6,7 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
 
 @Component
 public class DataLoader implements CommandLineRunner {
@@ -13,71 +14,60 @@ public class DataLoader implements CommandLineRunner {
     private final CustomerRepository customerRepository;
     private final CountryRepository countryRepository;
     private final DivisionRepository divisionRepository;
-    private final VacationRepository vacationRepository;
-    private final ExcursionRepository excursionRepository;
 
     public DataLoader(CustomerRepository customerRepository,
                       CountryRepository countryRepository,
-                      DivisionRepository divisionRepository,
-                      VacationRepository vacationRepository,
-                      ExcursionRepository excursionRepository) {
+                      DivisionRepository divisionRepository) {
         this.customerRepository = customerRepository;
         this.countryRepository = countryRepository;
         this.divisionRepository = divisionRepository;
-        this.vacationRepository = vacationRepository;
-        this.excursionRepository = excursionRepository;
     }
 
     @Override
     public void run(String... args) {
-        if (customerRepository.count() == 0) {
-            // 1. Load Countries
-            Country usa = new Country();
-            usa.setName("United States");
-            countryRepository.save(usa);
-
-            // 2. Load Divisions
-            Division California = new Division();
-            California.setName("California");
-            California.setCountry(usa);
-            divisionRepository.save(California);
-
-            Division NewYork = new Division();
-            NewYork.setName("New York");
-            NewYork.setCountry(usa);
-            divisionRepository.save(NewYork);
-
-            Division Gotham = new Division();
-            Gotham.setName("Gotham");
-            Gotham.setCountry(usa);
-            divisionRepository.save(Gotham);
-
-            Division CentralCity = new Division();
-            CentralCity.setName("Central City");
-            CentralCity.setCountry(usa);
-            divisionRepository.save(CentralCity);
-
-            // 3. Load 5 Customers (REQUIREMENT I)
-            customerRepository.saveAll(List.of(
-                    new Customer(null, "Peter", "Parker", "Spiderman@example.com", NewYork),
-                    new Customer(null, "Jane", "Watson", "Jane@example.com", NewYork),
-                    new Customer(null, "Bruce", "Wayne", "Batman@example.com", Gotham),
-                    new Customer(null, "Barry", "Allen", "Flash@example.com", CentralCity),
-                    new Customer(null, "Iris", "West", "Iris@example.com", California)
-            ));
-
-            // 4. Load Sample Vacation (For Requirement J testing)
-            Vacation vacation = new Vacation();
-            vacation.setTitle("Hawaiian Getaway");
-            vacation.setDescription("7-day luxury vacation");
-            vacation.setPrice(new BigDecimal("1999.99"));
-            vacationRepository.save(vacation);
-
-            // 5. Load Sample Excursions
-            excursionRepository.saveAll(List.of(
-                    new Excursion(null, "Snorkeling Tour", new BigDecimal("129.99"), vacation),
-                    new Excursion(null, "Volcano Hike", new BigDecimal("79.99"), vacation)
-            ));
+        // Only load if no additional customers exist (other than the default John Doe)
+        if (customerRepository.count() <= 1) {
+            loadSampleData();
         }
+    }
+
+    private void loadSampleData() {
+        // 1. Find existing country (U.S should exist from your SQL script)
+        Optional<Country> usaOptional = countryRepository.findById(1L);
+        if (usaOptional.isEmpty()) {
+            return; // Exit if country not found
+        }
+        Country usa = usaOptional.get();
+
+        // 2. Find existing divisions by their IDs from your SQL script
+        Division newYork = divisionRepository.findById(31L).orElse(null);
+        Division california = divisionRepository.findById(4L).orElse(null);
+        Division florida = divisionRepository.findById(9L).orElse(null);
+
+        // Verify all divisions exist
+        if (newYork == null || california == null || florida == null) {
+            return; // Exit if any division not found
+        }
+
+        // 3. Create and save customers
+        Customer peter = createCustomer("Peter", "Parker", "123 Main St, Queens", "11375", "(555)555-0001", newYork);
+        Customer maryJane = createCustomer("Mary", "Watson", "20 Ingram St", "11375", "(555)555-0002", newYork);
+        Customer bruce = createCustomer("Bruce", "Wayne", "1007 Mountain Dr", "33004", "(555)555-0003", florida);
+        Customer barry = createCustomer("Barry", "Allen", "1818 Fast Lane", "90001", "(555)555-0004", california);
+        Customer iris = createCustomer("Iris", "West", "1818 Fast Lane", "90001", "(555)555-0005", california);
+
+        customerRepository.saveAll(List.of(peter, maryJane, bruce, barry, iris));
+    }
+
+    private Customer createCustomer(String firstName, String lastName, String address,
+                                    String postalCode, String phone, Division division) {
+        Customer customer = new Customer();
+        customer.setFirstName(firstName);
+        customer.setLastName(lastName);
+        customer.setAddress(address);
+        customer.setPostalCode(postalCode);
+        customer.setPhone(phone);
+        customer.setDivision(division);
+        return customer;
     }
 }

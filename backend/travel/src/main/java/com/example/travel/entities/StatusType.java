@@ -1,6 +1,5 @@
-
 package com.example.travel.entities;
 
 public enum StatusType {
-    PENDING, PROCESSING, COMPLETED, CANCELLED
+    pending, ordered, canceled  // Changed to match enum values in database
 }

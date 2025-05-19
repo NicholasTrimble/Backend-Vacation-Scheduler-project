@@ -7,19 +7,20 @@ import java.util.Set;
 
 @Entity
 @Data
-@Table(name = "vacation")
+@Table(name = "vacations")
 public class Vacation {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "vacation_id")
     private Long id;
 
-    @Column(name = "travel_title")
+    @Column(name = "vacation_title")
     private String title;
 
     @Column(name = "description")
     private String description;
 
-    @Column(name = "travel_price")
+    @Column(name = "travel_fare_price")
     private BigDecimal price;
 
     @Column(name = "image_url")

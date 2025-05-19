@@ -6,14 +6,12 @@ import java.util.Set;
 
 @Entity
 @Data
-@Table(name = "cart_item")
+@Table(name = "cart_items")
 public class CartItem {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "cart_item_id")
     private Long id;
-
-    @Column(name = "quantity")
-    private int quantity;
 
     @ManyToOne
     @JoinColumn(name = "cart_id")
@@ -25,7 +23,7 @@ public class CartItem {
 
     @ManyToMany
     @JoinTable(
-            name = "cart_item_excursions",
+            name = "excursion_cartitem",
             joinColumns = @JoinColumn(name = "cart_item_id"),
             inverseJoinColumns = @JoinColumn(name = "excursion_id"))
     private Set<Excursion> excursions;

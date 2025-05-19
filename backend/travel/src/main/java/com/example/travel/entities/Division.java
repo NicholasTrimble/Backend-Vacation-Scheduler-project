@@ -6,13 +6,14 @@ import java.util.Set;
 
 @Entity
 @Data
-@Table(name = "division")
+@Table(name = "divisions")
 public class Division {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "division_id")
     private Long id;
 
-    @Column(name = "division_name")
+    @Column(name = "division")
     private String name;
 
     @ManyToOne

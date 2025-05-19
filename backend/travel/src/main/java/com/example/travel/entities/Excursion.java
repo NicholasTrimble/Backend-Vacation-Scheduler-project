@@ -8,10 +8,11 @@ import java.math.BigDecimal;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-@Table(name = "excursion")
+@Table(name = "excursions")
 public class Excursion {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "excursion_id")
     private Long id;
 
     @Column(name = "excursion_title")
@@ -20,9 +21,10 @@ public class Excursion {
     @Column(name = "excursion_price")
     private BigDecimal price;
 
+    @Column(name = "image_url")
+    private String imageUrl;
+
     @ManyToOne
     @JoinColumn(name = "vacation_id")
     private Vacation vacation;
-
-    // No need for explicit constructor if using @AllArgsConstructor
 }

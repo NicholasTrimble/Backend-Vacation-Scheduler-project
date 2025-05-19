@@ -2,22 +2,30 @@ package com.example.travel.entities;
 
 import jakarta.persistence.*;
 import lombok.Data;
+import java.math.BigDecimal;
 import java.util.Set;
 
 @Entity
 @Data
-@Table(name = "cart")
+@Table(name = "carts")
 public class Cart {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "cart_id")
     private Long id;
 
     @Column(name = "order_tracking_number")
     private String orderTrackingNumber;
 
-    @Enumerated(EnumType.ORDINAL)
+    @Enumerated(EnumType.STRING)
     @Column(name = "status")
     private StatusType status;
+
+    @Column(name = "package_price")
+    private BigDecimal packagePrice;
+
+    @Column(name = "party_size")
+    private Integer partySize;
 
     @ManyToOne
     @JoinColumn(name = "customer_id")
