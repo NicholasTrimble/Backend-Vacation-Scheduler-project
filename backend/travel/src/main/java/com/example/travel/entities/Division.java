@@ -2,10 +2,9 @@ package com.example.travel.entities;
 
 import jakarta.persistence.*;
 import lombok.Data;
-import java.util.Set;
 
-@Entity
 @Data
+@Entity
 @Table(name = "divisions")
 public class Division {
     @Id
@@ -19,7 +18,4 @@ public class Division {
     @ManyToOne
     @JoinColumn(name = "country_id")
     private Country country;
-
-    @OneToMany(mappedBy = "division")
-    private Set<Customer> customers;
 }

@@ -3,6 +3,7 @@ package com.example.travel.entities;
 import jakarta.persistence.*;
 import lombok.Data;
 import java.math.BigDecimal;
+import java.util.HashSet;
 import java.util.Set;
 
 @Entity
@@ -32,5 +33,21 @@ public class Cart {
     private Customer customer;
 
     @OneToMany(mappedBy = "cart", cascade = CascadeType.ALL)
-    private Set<CartItem> cartItems;
+    private Set<CartItem> cartItems = new HashSet<>();
+
+    // Helper method to add cart items
+    public void addCartItem(CartItem cartItem) {
+        if (cartItem != null) {
+            cartItems.add(cartItem);
+            cartItem.setCart(this);
+        }
+    }
+
+    // Helper method to remove cart items
+    public void removeCartItem(CartItem cartItem) {
+        if (cartItem != null) {
+            cartItems.remove(cartItem);
+            cartItem.setCart(null);
+        }
+    }
 }

@@ -2,17 +2,23 @@ package com.example.travel.services;
 
 import com.example.travel.entities.Cart;
 import com.example.travel.entities.CartItem;
-import jakarta.validation.constraints.NotNull; // Correct import for Spring Boot 3.x
+import com.example.travel.entities.Customer;
 import java.util.Set;
 
 public class Purchase {
-    @NotNull(message = "Cart cannot be null")
+    private Customer customer;
     private Cart cart;
-
-    @NotNull(message = "At least one cart item is required")
     private Set<CartItem> cartItems;
 
     // Getters and setters
+    public Customer getCustomer() {
+        return customer;
+    }
+
+    public void setCustomer(Customer customer) {
+        this.customer = customer;
+    }
+
     public Cart getCart() {
         return cart;
     }

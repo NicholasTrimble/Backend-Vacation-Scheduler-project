@@ -2,6 +2,7 @@ package com.example.travel.entities;
 
 import jakarta.persistence.*;
 import lombok.Data;
+import java.util.HashSet;
 import java.util.Set;
 
 @Entity
@@ -25,6 +26,23 @@ public class CartItem {
     @JoinTable(
             name = "excursion_cartitem",
             joinColumns = @JoinColumn(name = "cart_item_id"),
-            inverseJoinColumns = @JoinColumn(name = "excursion_id"))
-    private Set<Excursion> excursions;
+            inverseJoinColumns = @JoinColumn(name = "excursion_id")
+    )
+    private Set<Excursion> excursions = new HashSet<>();
+
+    // Helper method to add excursion
+    public void addExcursion(Excursion excursion) {
+        if (excursion != null) {
+            excursions.add(excursion);
+            excursion.getCartItems().add(this);
+        }
+    }
+
+    // Helper method to remove excursion
+    public void removeExcursion(Excursion excursion) {
+        if (excursion != null) {
+            excursions.remove(excursion);
+            excursion.getCartItems().remove(this);
+        }
+    }
 }

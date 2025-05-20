@@ -3,6 +3,7 @@ package com.example.travel.entities;
 import jakarta.persistence.*;
 import lombok.Data;
 import java.math.BigDecimal;
+import java.util.HashSet;
 import java.util.Set;
 
 @Entity
@@ -27,5 +28,21 @@ public class Vacation {
     private String imageUrl;
 
     @OneToMany(mappedBy = "vacation", cascade = CascadeType.ALL)
-    private Set<Excursion> excursions;
+    private Set<Excursion> excursions = new HashSet<>();
+
+    // Helper method to add excursion
+    public void addExcursion(Excursion excursion) {
+        if (excursion != null) {
+            excursions.add(excursion);
+            excursion.setVacation(this);
+        }
+    }
+
+    // Helper method to remove excursion
+    public void removeExcursion(Excursion excursion) {
+        if (excursion != null) {
+            excursions.remove(excursion);
+            excursion.setVacation(null);
+        }
+    }
 }
