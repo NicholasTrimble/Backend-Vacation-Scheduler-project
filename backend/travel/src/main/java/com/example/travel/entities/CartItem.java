@@ -2,21 +2,26 @@ package com.example.travel.entities;
 
 import jakarta.persistence.*;
 import lombok.Data;
-import java.util.HashSet;
+import lombok.Getter;
+import lombok.Setter;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
+
+import java.util.Date;
+import java.util.Objects;
 import java.util.Set;
 
-@Entity
 @Data
+@Getter
+@Setter
+@Entity
 @Table(name = "cart_items")
 public class CartItem {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "cart_item_id")
     private Long id;
-
-    @ManyToOne
-    @JoinColumn(name = "cart_id")
-    private Cart cart;
 
     @ManyToOne
     @JoinColumn(name = "vacation_id")
@@ -28,21 +33,35 @@ public class CartItem {
             joinColumns = @JoinColumn(name = "cart_item_id"),
             inverseJoinColumns = @JoinColumn(name = "excursion_id")
     )
-    private Set<Excursion> excursions = new HashSet<>();
+    private Set<Excursion> excursions;
 
-    // Helper method to add excursion
-    public void addExcursion(Excursion excursion) {
-        if (excursion != null) {
-            excursions.add(excursion);
-            excursion.getCartItems().add(this);
-        }
+    @ManyToOne
+    @JoinColumn(name = "cart_id")
+    private Cart cart;
+
+    @Column(name = "create_date")
+    @CreationTimestamp
+    private Date create_date;
+
+    @Column(name = "last_update")
+    @UpdateTimestamp
+    private Date last_update;
+
+    public CartItem() {
     }
 
-    // Helper method to remove excursion
-    public void removeExcursion(Excursion excursion) {
-        if (excursion != null) {
-            excursions.remove(excursion);
-            excursion.getCartItems().remove(this);
-        }
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+
+        CartItem cartItem = (CartItem) o;
+
+        return Objects.equals(id, cartItem.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return id != null ? id.hashCode() : 0;
     }
 }

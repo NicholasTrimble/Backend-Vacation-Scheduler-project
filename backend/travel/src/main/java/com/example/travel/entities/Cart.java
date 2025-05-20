@@ -2,14 +2,24 @@ package com.example.travel.entities;
 
 import jakarta.persistence.*;
 import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
+
 import java.math.BigDecimal;
+import java.util.Date;
 import java.util.HashSet;
+import java.util.Objects;
 import java.util.Set;
 
-@Entity
 @Data
+@Getter
+@Setter
+@Entity
 @Table(name = "carts")
 public class Cart {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "cart_id")
@@ -18,36 +28,57 @@ public class Cart {
     @Column(name = "order_tracking_number")
     private String orderTrackingNumber;
 
+    @Column(name = "package_price")
+    private BigDecimal package_price;
+
+    @Column(name = "party_size")
+    private int party_size;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "status")
     private StatusType status;
 
-    @Column(name = "package_price")
-    private BigDecimal packagePrice;
+    @Column(name = "create_date")
+    @CreationTimestamp
+    private Date create_date;
 
-    @Column(name = "party_size")
-    private Integer partySize;
+    @Column(name = "last_update")
+    @UpdateTimestamp
+    private Date last_update;
 
     @ManyToOne
     @JoinColumn(name = "customer_id")
     private Customer customer;
 
     @OneToMany(mappedBy = "cart", cascade = CascadeType.ALL)
-    private Set<CartItem> cartItems = new HashSet<>();
+    private Set<CartItem> cartItem;
 
-    // Helper method to add cart items
-    public void addCartItem(CartItem cartItem) {
-        if (cartItem != null) {
-            cartItems.add(cartItem);
-            cartItem.setCart(this);
+    public Cart() {
+    }
+
+    //adds a CartItem to the Cart
+    public void add(CartItem item) {
+        if (item != null) {
+            if (cartItem == null) {
+                cartItem = new HashSet<>();
+            }
+            cartItem.add(item);
+            item.setCart(this);
         }
     }
 
-    // Helper method to remove cart items
-    public void removeCartItem(CartItem cartItem) {
-        if (cartItem != null) {
-            cartItems.remove(cartItem);
-            cartItem.setCart(null);
-        }
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+
+        Cart cart = (Cart) o;
+
+        return Objects.equals(id, cart.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return id != null ? id.hashCode() : 0;
     }
 }

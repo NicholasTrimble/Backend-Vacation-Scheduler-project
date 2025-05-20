@@ -2,47 +2,64 @@ package com.example.travel.entities;
 
 import jakarta.persistence.*;
 import lombok.Data;
-import java.math.BigDecimal;
-import java.util.HashSet;
-import java.util.Set;
+import lombok.Getter;
+import lombok.Setter;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
 
-@Entity
+import java.math.BigDecimal;
+import java.util.*;
+
 @Data
+@Getter
+@Setter
+@Entity
 @Table(name = "vacations")
 public class Vacation {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "vacation_id")
     private Long id;
 
     @Column(name = "vacation_title")
-    private String title;
+    private String vacation_title;
 
     @Column(name = "description")
     private String description;
 
     @Column(name = "travel_fare_price")
-    private BigDecimal price;
+    private BigDecimal travel_price;
 
     @Column(name = "image_url")
-    private String imageUrl;
+    private String image_URL;
 
-    @OneToMany(mappedBy = "vacation", cascade = CascadeType.ALL)
-    private Set<Excursion> excursions = new HashSet<>();
+    @Column(name = "create_date")
+    @CreationTimestamp
+    private Date create_date;
 
-    // Helper method to add excursion
-    public void addExcursion(Excursion excursion) {
-        if (excursion != null) {
-            excursions.add(excursion);
-            excursion.setVacation(this);
-        }
+    @Column(name = "last_update")
+    @UpdateTimestamp
+    private Date last_update;
+
+    @OneToMany(mappedBy = "vacation")
+    private Set<Excursion> excursions;
+
+    public Vacation() {
     }
 
-    // Helper method to remove excursion
-    public void removeExcursion(Excursion excursion) {
-        if (excursion != null) {
-            excursions.remove(excursion);
-            excursion.setVacation(null);
-        }
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+
+        Vacation vacation = (Vacation) o;
+
+        return Objects.equals(id, vacation.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return id != null ? id.hashCode() : 0;
     }
 }
