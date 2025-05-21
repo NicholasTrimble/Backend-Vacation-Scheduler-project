@@ -1,5 +1,6 @@
 package com.example.travel.entities;
 
+
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.Getter;

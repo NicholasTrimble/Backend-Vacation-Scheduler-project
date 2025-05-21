@@ -1,10 +1,6 @@
 package com.example.travel.config;
 
-import com.example.travel.entities.Country;
-import com.example.travel.entities.Customer;
-import com.example.travel.entities.Division;
-import com.example.travel.entities.Excursion;
-import com.example.travel.entities.Vacation;
+import com.example.travel.entities.*;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.rest.core.config.RepositoryRestConfiguration;
 import org.springframework.data.rest.webmvc.config.RepositoryRestConfigurer;
@@ -45,5 +41,7 @@ public class RestDataConfig implements RepositoryRestConfigurer {
         config.exposeIdsFor(Vacation.class);
         config.setDefaultPageSize(Integer.MAX_VALUE);
         config.setMaxPageSize(Integer.MAX_VALUE);
+
+
     }
 }
