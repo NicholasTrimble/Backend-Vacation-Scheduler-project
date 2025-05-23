@@ -33,41 +33,31 @@ public class CheckoutServiceImpl implements CheckoutService {
     @Override
     @Transactional
     public PurchaseResponse placeOrder(Purchase purchase) {
+        Customer customer = purchase.getCustomer();
+        customer = customerRepository.save(customer);
 
-        // retrieve the cart info from dto
         Cart cart = purchase.getCart();
-
-        // generate tracking number
         String orderTrackingNumber = generateOrderTrackingNumber();
         cart.setOrderTrackingNumber(orderTrackingNumber);
+        cart.setCustomer(customer);
 
-        // populate cart with cartItems
+        // Save cart first to generate ID
+        Cart savedCart = cartRepository.save(cart);
+
+        // Handle cart items
         Set<CartItem> cartItems = purchase.getCartItems();
-        cartItems.forEach(item -> item.setCart(cart));
-        cartItems.forEach(item -> cart.add(item));
+        for (CartItem item : cartItems) {
+            item.setCart(savedCart);
+            cartItemRepository.save(item);
+        }
 
+        savedCart.setStatus(StatusType.ordered);
+        cartRepository.save(savedCart);
 
-        // save cart to the database
-        cart.setStatus(StatusType.ordered);
-        cartRepository.save(cart);
-//        cartItems.forEach(item -> System.out.println(item));
-
-        //populate customer with cart
-        Customer customer = purchase.getCustomer();
-        customer.add(cart);
-
-        // save customer to the database
-        // for some reason the tracking number doesn't populate unless this is commented out
-//        customerRepository.save(customer);
-
-        // return a response
         return new PurchaseResponse(orderTrackingNumber);
     }
 
     private String generateOrderTrackingNumber() {
-
-        // generate a random UUID number (UUID version-4)
         return UUID.randomUUID().toString();
-
     }
 }

@@ -33,10 +33,11 @@ public class Division {
     @UpdateTimestamp
     private Date last_update;
 
-    //updated, don't change or else the divisions won't populate
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "country_id", nullable = false, insertable = false, updatable = false)
+    @JoinColumn(name = "country_id")
     private Country country;
+
+
 
     public Division() {
     }
@@ -46,13 +47,7 @@ public class Division {
         this.division_name = division_name;
     }
 
-    //updated, don't change or else the divisions won't populate
-    @Column(name = "country_id")
-    private long country_id;
-    public void setCountry(Country country) {
-        setCountry_id(country.getId());
-        this.country = country;
-    }
+
 
     @Override
     public boolean equals(Object o) {

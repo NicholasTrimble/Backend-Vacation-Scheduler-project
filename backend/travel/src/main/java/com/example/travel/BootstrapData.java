@@ -23,12 +23,6 @@ public class BootstrapData implements CommandLineRunner {
     @Override
     @Transactional
     public void run(String... args) throws Exception {
-        // Skip if customers already exist
-        if (customerRepository.count() > 0) {
-            return;
-        }
-
-        // Create customers
         Division barryDiv = divisionRepository.findById(4L).orElseThrow();
         Division bruceDiv = divisionRepository.findById(38L).orElseThrow();
         Division irisDiv = divisionRepository.findById(101L).orElseThrow();
@@ -48,11 +42,11 @@ public class BootstrapData implements CommandLineRunner {
         customer.setFirstName(firstName);
         customer.setLastName(lastName);
         customer.setAddress(address);
-        customer.setPostal_code(postal_code);  // Changed to match your entity
+        customer.setPostal_code(postal_code);
         customer.setPhone(phone);
         customer.setDivision(division);
-        customer.setCreate_date(new Date());   // Set current date
-        customer.setLast_update(new Date());   // Set current date
+        customer.setCreate_date(new Date());
+        customer.setLast_update(new Date());
         customerRepository.save(customer);
     }
 }
