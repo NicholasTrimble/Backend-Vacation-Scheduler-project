@@ -46,6 +46,8 @@ public class Cart {
     @UpdateTimestamp
     private Date last_update;
 
+
+
     @ManyToOne
     @JoinColumn(name = "customer_id")
     private Customer customer;

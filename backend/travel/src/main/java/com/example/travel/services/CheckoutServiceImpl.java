@@ -9,16 +9,15 @@ import com.example.travel.entities.Customer;
 import com.example.travel.entities.StatusType;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.util.Set;
 import java.util.UUID;
 
 @Service
 public class CheckoutServiceImpl implements CheckoutService {
 
-    private CustomerRepository customerRepository;
-    private CartRepository cartRepository;
-    private CartItemRepository cartItemRepository;
+    private final CustomerRepository customerRepository;
+    private final CartRepository cartRepository;
+    private final CartItemRepository cartItemRepository;
 
     public CheckoutServiceImpl(
             CustomerRepository customerRepository,
@@ -33,26 +32,31 @@ public class CheckoutServiceImpl implements CheckoutService {
     @Override
     @Transactional
     public PurchaseResponse placeOrder(Purchase purchase) {
-        Customer customer = purchase.getCustomer();
-        customer = customerRepository.save(customer);
-
-        Cart cart = purchase.getCart();
         String orderTrackingNumber = generateOrderTrackingNumber();
-        cart.setOrderTrackingNumber(orderTrackingNumber);
-        cart.setCustomer(customer);
 
-        // Save cart first to generate ID
-        Cart savedCart = cartRepository.save(cart);
-
-        // Handle cart items
-        Set<CartItem> cartItems = purchase.getCartItems();
-        for (CartItem item : cartItems) {
-            item.setCart(savedCart);
-            cartItemRepository.save(item);
+        Customer customer = purchase.getCustomer();
+        if (customer.getId() != null) {
+            customer = customerRepository.findById(customer.getId()).orElseThrow();
+        } else {
+            customer = customerRepository.save(customer);
         }
 
-        savedCart.setStatus(StatusType.ordered);
-        cartRepository.save(savedCart);
+        Cart cart = new Cart();
+        cart.setOrderTrackingNumber(orderTrackingNumber);
+        cart.setCustomer(customer);
+        cart.setStatus(StatusType.ordered);
+        cart.setParty_size(purchase.getCart().getParty_size());
+        cart.setPackage_price(purchase.getCart().getPackage_price());
+
+        Cart savedCart = cartRepository.save(cart);
+
+        Set<CartItem> cartItems = purchase.getCartItems();
+        if (cartItems != null) {
+            for (CartItem item : cartItems) {
+                item.setCart(savedCart);
+                cartItemRepository.save(item);
+            }
+        }
 
         return new PurchaseResponse(orderTrackingNumber);
     }
