@@ -33,12 +33,19 @@ public class Division {
     @UpdateTimestamp
     private Date last_update;
 
-    //updated, don't change or else the divisions won't populate
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "country_id", nullable = false, insertable = false, updatable = false)
     private Country country;
 
+    @Column(name = "country_id")
+    private long country_id;
+
     public Division() {
+    }
+
+    public Division(String url) {
+        String divisionId = url.substring(url.lastIndexOf('/') + 1);
+        this.id = Long.parseLong(divisionId);
     }
 
     public Division(Long id, String division_name) {
@@ -46,9 +53,6 @@ public class Division {
         this.division_name = division_name;
     }
 
-    //updated, don't change or else the divisions won't populate
-    @Column(name = "country_id")
-    private long country_id;
     public void setCountry(Country country) {
         setCountry_id(country.getId());
         this.country = country;
@@ -58,9 +62,7 @@ public class Division {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
-
         Division division = (Division) o;
-
         return Objects.equals(id, division.id);
     }
 

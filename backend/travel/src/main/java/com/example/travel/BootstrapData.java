@@ -8,8 +8,6 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Date;
-
 @Component
 public class BootstrapData implements CommandLineRunner {
     private final CustomerRepository customerRepository;
@@ -23,11 +21,11 @@ public class BootstrapData implements CommandLineRunner {
     @Override
     @Transactional
     public void run(String... args) throws Exception {
-        Division barryDiv = divisionRepository.findById(4L).orElseThrow();
-        Division bruceDiv = divisionRepository.findById(38L).orElseThrow();
-        Division irisDiv = divisionRepository.findById(101L).orElseThrow();
-        Division maryjaneDiv = divisionRepository.findById(46L).orElseThrow();
-        Division peterDiv = divisionRepository.findById(101L).orElseThrow();
+        Division barryDiv = divisionRepository.findById(4L).orElseThrow(() -> new RuntimeException("Division 4 not found"));
+        Division bruceDiv = divisionRepository.findById(38L).orElseThrow(() -> new RuntimeException("Division 38 not found"));
+        Division irisDiv = divisionRepository.findById(101L).orElseThrow(() -> new RuntimeException("Division 101 not found"));
+        Division maryjaneDiv = divisionRepository.findById(46L).orElseThrow(() -> new RuntimeException("Division 46 not found"));
+        Division peterDiv = divisionRepository.findById(101L).orElseThrow(() -> new RuntimeException("Division 101 not found"));
 
         createCustomer("Barry", "Allen", "1956 Showcase Drive Apt 4", "90001", "(555)555-5555", barryDiv);
         createCustomer("Bruce", "Wayne", "1007 Mountain Drive", "10021", "(666)666-6666", bruceDiv);
@@ -45,8 +43,7 @@ public class BootstrapData implements CommandLineRunner {
         customer.setPostal_code(postal_code);
         customer.setPhone(phone);
         customer.setDivision(division);
-        customer.setCreate_date(new Date());
-        customer.setLast_update(new Date());
         customerRepository.save(customer);
+        System.out.println("Created customer: " + firstName + " " + lastName);
     }
 }
