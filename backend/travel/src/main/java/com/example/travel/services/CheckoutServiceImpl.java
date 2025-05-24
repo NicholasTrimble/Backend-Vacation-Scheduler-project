@@ -35,12 +35,6 @@ public class CheckoutServiceImpl implements CheckoutService {
         String orderTrackingNumber = generateOrderTrackingNumber();
 
         Customer customer = purchase.getCustomer();
-        if (customer.getId() != null) {
-            customer = customerRepository.findById(customer.getId()).orElseThrow();
-        } else {
-            customer = customerRepository.save(customer);
-        }
-
         Cart cart = new Cart();
         cart.setOrderTrackingNumber(orderTrackingNumber);
         cart.setCustomer(customer);
@@ -57,7 +51,6 @@ public class CheckoutServiceImpl implements CheckoutService {
                 cartItemRepository.save(item);
             }
         }
-
 
         return new PurchaseResponse(orderTrackingNumber);
     }
